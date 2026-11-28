@@ -244,7 +244,49 @@ function kitirMuatDaftarUkuran(){
 }
 function kitirNewSid(){return 'K'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function kitirSetFormLocked(on){['fCarsheet','fTanggal','fShift','fExt','fUntukTf','fUkuran','fNama','fBerat'].forEach(function(id){document.getElementById(id).disabled=on;});}
-function kitirTampilSudahSimpan(){kitirSetFormLocked(true);document.getElementById('btnSave').disabled=true;document.getElementById('btnPrint').disabled=false;document.getElementById('btnShareWA').disabled=false;}
+function kitirTampilSudahSimpan(){
+  kitirSetFormLocked(true);
+  document.getElementById('btnSave').disabled = true;
+  document.getElementById('btnPrint').disabled = false;
+  document.getElementById('btnShareWA').disabled = false;
+}
+
+function kitirResetForm(){
+  // 1. Bersihkan state simpan biar bisa simpan lagi
+  kitirState = null;
+  kitirDraft = null;
+  try{ localStorage.removeItem(KITIR_KEY); }catch(e){}
+
+  // 2. Kosongkan isi form
+  ['fCarsheet','fShift','fExt','fUntukTf','fNama','fUkuran','fBerat'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.value = '';
+  });
+  kitirSetDefaultTanggal();
+
+  // 3. PAKSA BUKA KUNCI - ini yang kemarin kelewat
+  // Buka semua input/select di dalam formCard, jangan cuma yang di list
+  document.querySelectorAll('#formCard input, #formCard select, #formCard button').forEach(function(el){
+    el.disabled = false;
+  });
+  kitirSetFormLocked(false);
+
+  // 4. Balikin tombol ke posisi awal
+  document.getElementById('btnSave').disabled = false;
+  document.getElementById('btnPrint').disabled = true;
+  document.getElementById('btnShareWA').disabled = true;
+
+  // 5. Bersihkan pesan
+  var m = document.getElementById('msg');
+  if(m){ m.textContent = 'Form dikosongkan. Silakan input lagi.'; m.className = 'ok'; }
+
+  // 6. Load ulang daftar ukuran biar tidak kosong
+  kitirMuatDaftarUkuran();
+  isiOperator('fNama');
+
+  // 7. Pastikan lagi di tab Input Hasil
+  extTabKitir('form');
+}
 function kitirAmbilForm(){return{_app:'ext',carsheet:document.getElementById('fCarsheet').value.trim(),tanggal:document.getElementById('fTanggal').value,jam:jamSekarang(),shift:document.getElementById('fShift').value,ext:document.getElementById('fExt').value,ukuran:document.getElementById('fUkuran').value.trim(),untukTf:document.getElementById('fUntukTf').value,berat:document.getElementById('fBerat').value,nama:document.getElementById('fNama').value.trim()};}
 function kitirValidasi(d){if(!d.carsheet)return 'No. Carsheet belum diisi.';if(!d.tanggal)return 'Tanggal belum diisi.';if(!d.shift)return 'Shift belum dipilih.';if(!d.ext)return 'Ext belum dipilih.';if(!d.ukuran)return 'Ukuran belum dipilih.';if(!d.untukTf)return 'Untuk TF belum dipilih.';if(!d.berat||isNaN(parseFloat(d.berat))||parseFloat(d.berat)<=0)return 'Berat belum valid.';if(!d.nama)return 'Nama operator belum diisi.';return null;}
 function kitirFmtTanggal(iso){if(!iso)return '';var p=String(iso).split('-');return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:String(iso);}
