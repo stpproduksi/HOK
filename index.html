@@ -244,49 +244,7 @@ function kitirMuatDaftarUkuran(){
 }
 function kitirNewSid(){return 'K'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function kitirSetFormLocked(on){['fCarsheet','fTanggal','fShift','fExt','fUntukTf','fUkuran','fNama','fBerat'].forEach(function(id){document.getElementById(id).disabled=on;});}
-function kitirTampilSudahSimpan(){
-  kitirSetFormLocked(true);
-  document.getElementById('btnSave').disabled = true;
-  document.getElementById('btnPrint').disabled = false;
-  document.getElementById('btnShareWA').disabled = false;
-}
-
-function kitirResetForm(){
-  // 1. Bersihkan state simpan biar bisa simpan lagi
-  kitirState = null;
-  kitirDraft = null;
-  try{ localStorage.removeItem(KITIR_KEY); }catch(e){}
-
-  // 2. Kosongkan isi form
-  ['fCarsheet','fShift','fExt','fUntukTf','fNama','fUkuran','fBerat'].forEach(function(id){
-    var el = document.getElementById(id);
-    if(el) el.value = '';
-  });
-  kitirSetDefaultTanggal();
-
-  // 3. PAKSA BUKA KUNCI - ini yang kemarin kelewat
-  // Buka semua input/select di dalam formCard, jangan cuma yang di list
-  document.querySelectorAll('#formCard input, #formCard select, #formCard button').forEach(function(el){
-    el.disabled = false;
-  });
-  kitirSetFormLocked(false);
-
-  // 4. Balikin tombol ke posisi awal
-  document.getElementById('btnSave').disabled = false;
-  document.getElementById('btnPrint').disabled = true;
-  document.getElementById('btnShareWA').disabled = true;
-
-  // 5. Bersihkan pesan
-  var m = document.getElementById('msg');
-  if(m){ m.textContent = 'Form dikosongkan. Silakan input lagi.'; m.className = 'ok'; }
-
-  // 6. Load ulang daftar ukuran biar tidak kosong
-  kitirMuatDaftarUkuran();
-  isiOperator('fNama');
-
-  // 7. Pastikan lagi di tab Input Hasil
-  extTabKitir('form');
-}
+function kitirTampilSudahSimpan(){kitirSetFormLocked(true);document.getElementById('btnSave').disabled=true;document.getElementById('btnPrint').disabled=false;document.getElementById('btnShareWA').disabled=false;}
 function kitirAmbilForm(){return{_app:'ext',carsheet:document.getElementById('fCarsheet').value.trim(),tanggal:document.getElementById('fTanggal').value,jam:jamSekarang(),shift:document.getElementById('fShift').value,ext:document.getElementById('fExt').value,ukuran:document.getElementById('fUkuran').value.trim(),untukTf:document.getElementById('fUntukTf').value,berat:document.getElementById('fBerat').value,nama:document.getElementById('fNama').value.trim()};}
 function kitirValidasi(d){if(!d.carsheet)return 'No. Carsheet belum diisi.';if(!d.tanggal)return 'Tanggal belum diisi.';if(!d.shift)return 'Shift belum dipilih.';if(!d.ext)return 'Ext belum dipilih.';if(!d.ukuran)return 'Ukuran belum dipilih.';if(!d.untukTf)return 'Untuk TF belum dipilih.';if(!d.berat||isNaN(parseFloat(d.berat))||parseFloat(d.berat)<=0)return 'Berat belum valid.';if(!d.nama)return 'Nama operator belum diisi.';return null;}
 function kitirFmtTanggal(iso){if(!iso)return '';var p=String(iso).split('-');return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:String(iso);}
@@ -306,7 +264,36 @@ function kitirRiwayatBaca(){try{return JSON.parse(localStorage.getItem(KITIR_RIW
 function kitirRiwayatTambah(d){var list=kitirRiwayatBaca();list.unshift(d);if(list.length>30)list=list.slice(0,30);try{localStorage.setItem(KITIR_RIWAYAT_KEY,JSON.stringify(list));}catch(e){}}
 function kitirTampilRiwayat(){var list=kitirRiwayatBaca();var box=document.getElementById('ulangList');document.getElementById('ulangPanel').style.display='block';if(!list.length){box.innerHTML='Belum ada riwayat.';return;}box.innerHTML=list.map(function(d,i){return '<div class="ul-item"><div class="t">'+esc(d.carsheet)+'</div><div class="s">'+esc(d.ukuran)+' | '+esc(d.berat)+' kg</div><div class="s">EXT '+esc(d.ext)+' → '+esc(d.untukTf)+' | '+esc(d.tanggal)+' '+esc(d.jam)+'</div><button type="button" style="background:#25D366" onclick="kitirShareRiwayat('+i+')">Share WA</button></div>';}).join('');}
 function kitirShareRiwayat(idx){var d=kitirRiwayatBaca()[idx];if(!d)return;kitirShareKeWA(kitirBuatPesanWA_TextBiasa(d));}
-function kitirResetForm(){kitirState=null;kitirDraft=null;try{localStorage.removeItem(KITIR_KEY);}catch(e){}['fCarsheet','fShift','fExt','fUntukTf','fNama','fUkuran','fBerat'].forEach(function(id){document.getElementById(id).value='';});kitirSetDefaultTanggal();kitirSetFormLocked(false);document.getElementById('btnSave').disabled=false;document.getElementById('btnPrint').disabled=true;document.getElementById('btnShareWA').disabled=true;document.getElementById('msg').textContent='';}
+// GANTI TOTAL - ini yang bikin Kosongkan beneran buka kunci
+function kitirResetForm(){
+  kitirState = null;
+  kitirDraft = null;
+  try{ localStorage.removeItem(KITIR_KEY); }catch(e){}
+  try{ localStorage.removeItem(KITIR_RIWAYAT_KEY); }catch(e){}
+
+  ['fCarsheet','fShift','fExt','fUntukTf','fNama','fUkuran','fBerat'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.value = '';
+  });
+  document.getElementById('fTanggal').value = hariIni();
+
+  // PAKSA buka semua, termasuk tombol Simpan
+  document.querySelectorAll('#formCard input, #formCard select, #formCard button').forEach(function(el){
+    el.disabled = false;
+    el.removeAttribute('disabled');
+  });
+
+  document.getElementById('btnSave').disabled = false;
+  document.getElementById('btnPrint').disabled = true;
+  document.getElementById('btnShareWA').disabled = true;
+
+  var m = document.getElementById('msg');
+  if(m){ m.textContent = 'Form dikosongkan. Silakan input lagi.'; m.className = 'ok'; }
+
+  kitirMuatDaftarUkuran();
+  isiOperator('fNama');
+  extTabKitir('form');
+}
 function kitirBukaUlang(){var p=document.getElementById('ulangPanel');p.style.display='block';document.getElementById('ulCari').focus();p.scrollIntoView({behavior:'smooth'});}
 function kitirTutupUlang(){document.getElementById('ulangPanel').style.display='none';}
 function kitirCariUlang(){var kode=document.getElementById('ulCari').value.trim();var list=document.getElementById('ulangList');if(!kode){list.innerHTML='<div class="bad">Ketik no. carsheet dulu.</div>';return;}list.innerHTML='Mencari...';apiGet({action:'extList',carsheet:kode}).then(function(res){if(!res||!res.ok){list.innerHTML='<div class="bad">'+esc(res&&res.error?res.error:'Tidak ditemukan')+'</div>';return;}ulangCache=res.items||[];kitirRenderUlang();}).catch(function(e){list.innerHTML='<div class="bad">Gagal: '+esc(e.message)+'</div>';});}
@@ -331,7 +318,37 @@ function stokMuat(force){var list=document.getElementById('stkList');if(!force&&
 function stokBuatTeks(chunk,isSemua){var teks="*REKAP STOK PER UKURAN*\n";teks+="STP LAWANG : "+STOK_DATA.updatedAt+" "+jamSekarang()+"\n==============================\n";var totalRoll=0,totalBerat=0;chunk.forEach(function(g){totalRoll+=g.rows.length;totalBerat+=g.total;teks+="\n*"+g.ukuran+"*\n"+g.rows.length+" Roll = "+fmtN(g.total)+" kg\n";var maxLen=8;g.rows.forEach(function(r){if(String(r.carsheet).length>maxLen)maxLen=String(r.carsheet).length;});function pad(str,len){str=String(str);while(str.length<len)str+=" ";return str;}teks+="```\n"+pad("Carsheet",maxLen)+" : Berat\n"+pad("",maxLen).replace(/ /g,"-")+" : -----\n";g.rows.forEach(function(r){teks+=pad(r.carsheet,maxLen)+" : "+fmtN(r.berat)+" kg\n";});teks+="```";});teks+="\n==============================\n*"+(isSemua?"TOTAL KESELURUHAN":"SUBTOTAL")+"*\n*"+totalRoll+" Roll = "+fmtN(totalBerat)+" kg*";return teks;}
 function stokShareTeks(){if(!STOK_DATA||!STOK_DATA.groups||!STOK_DATA.groups.length){alert('Data belum dimuat.');return;}document.getElementById('stkShareList').innerHTML='';var teksSemua=stokBuatTeks(STOK_DATA.groups,true);if(teksSemua.length<=3500){window.open("https://wa.me/?text="+encodeURIComponent(teksSemua),"_blank");return;}var MAX=25,chunks=[],cur=[],curBaris=0;STOK_DATA.groups.forEach(function(g){if(cur.length>0&&(curBaris+g.rows.length)>MAX){chunks.push(cur);cur=[];curBaris=0;}cur.push(g);curBaris+=g.rows.length;});if(cur.length)chunks.push(cur);window.STOK_CHUNKS_TEKS=chunks;var box=document.getElementById('stkShareList');var html='<div>Teks terlalu panjang, dibagi jadi '+chunks.length+' pesan:</div>';chunks.forEach(function(chunk,idx){var nama=chunk.map(function(g){return g.ukuran;}).join(', ');html+='<button class="btn" style="background:#25D366" onclick="stokKirimTeks('+idx+')">📤 Kirim Pesan '+(idx+1)+' - '+nama+'</button>';});html+='<button class="btn" style="background:#fff;color:#5B6472;border:1px solid #E3E6EA" onclick="document.getElementById(\'stkShareList\').innerHTML=\'\'">Tutup</button>';box.innerHTML=html;box.scrollIntoView({behavior:'smooth'});}
 function stokKirimTeks(idx){var chunk=window.STOK_CHUNKS_TEKS[idx];if(!chunk)return;window.open("https://wa.me/?text="+encodeURIComponent(stokBuatTeks(chunk,false)),"_blank");}
-function kitirPulihkan(){var raw=null;try{raw=localStorage.getItem(KITIR_KEY);}catch(e){}if(!raw)return;try{kitirState=JSON.parse(raw);kitirIsiPreview(kitirState.data,false);kitirTampilSudahSimpan();document.getElementById('msg').textContent='Ada data tersimpan.';document.getElementById('msg').className='ok';}catch(e){kitirState=null;try{localStorage.removeItem(KITIR_KEY);}catch(_){}}}kitirPulihkan();
+// GANTI TOTAL - jangan lagi ngunci form pas buka ulang
+function kitirPulihkan(){
+  var raw = null;
+  try{ raw = localStorage.getItem(KITIR_KEY); }catch(e){}
+  if(!raw) return;
+  try{
+    kitirState = JSON.parse(raw);
+    // Isi lagi form-nya dengan data terakhir, biar tidak kosong tapi terkunci
+    var d = kitirState.data || {};
+    if(d.carsheet) document.getElementById('fCarsheet').value = d.carsheet;
+    if(d.tanggal) document.getElementById('fTanggal').value = d.tanggal;
+    if(d.shift) document.getElementById('fShift').value = d.shift;
+    if(d.ext) document.getElementById('fExt').value = d.ext;
+    if(d.untukTf) document.getElementById('fUntukTf').value = d.untukTf;
+    if(d.ukuran) isiUkuran('fUkuran', d.ukuran);
+    if(d.nama) isiOperator('fNama', d.nama);
+    if(d.berat) document.getElementById('fBerat').value = d.berat;
+
+    kitirIsiPreview(d, false);
+    // Cuma nyalakan Cetak / Share, JANGAN kunci input
+    document.getElementById('btnPrint').disabled = false;
+    document.getElementById('btnShareWA').disabled = false;
+    // Simpan tetap nyala kalau mau input baru, tinggal Kosongkan dulu
+    document.getElementById('btnSave').disabled = false;
+    var m = document.getElementById('msg');
+    if(m){ m.textContent = 'Ada data terakhir tersimpan. Kalau mau input baru, tekan Kosongkan Form di bawah.'; m.className = 'ok'; }
+  }catch(e){
+    kitirState = null;
+    try{ localStorage.removeItem(KITIR_KEY); }catch(_){}
+  }
+}
 </script>
 
 <script>
