@@ -115,23 +115,7 @@ td select,td input{margin:0;padding:6px;font-size:12.5px}
 <div id="appFg" class="app">
 <h1>MUAT & TERIMA BARANG</h1>
 <nav><button id="fg_nav_muat" onclick="fgTab('muat')">Muat Barang</button><button id="fg_nav_terima" onclick="fgTab('terima')">Terima Barang</button></nav>
-<section id="fg_muat" class="tab"><div class="card"><div class="row2"><div><label>Tanggal</label><input id="mTgl" type="date"></div><div><label>Shift</label><select id="mShift"><option value="">- pilih -</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div></div><button class="btn g" onclick="mBukaScan()">📷 Scan Barcode Palet</button><label style="margin-top:8px">atau ketik No. Palet (FG)</label><input id="mPalet" placeholder="contoh: FG-26/11/001" onkeydown="if(event.key==='Enter')mCari()"><button class="btn" onclick="mCari()">CARI PALET</button><div id="mInfo" class="card" style="display:none"><div class="r"><span>No. Palet</span><b id="miPalet">-</b></div><div class="r"><span>Produk</span><b id="miProduk">-</b></div><div class="r"><span>TF</span><b id="miTf">-</b></div><div class="r"><span>Qty produksi</span><b id="miQty">-</b></div><div class="r"><span>Sisa</span><b id="miSisa">-</b></div><div class="r"><span>Diproduksi</span><b id="miProd">-</b></div></div><div id="mForm" style="display:none">
-<label>Qty muat (Box)</label><input id="mQty" type="number" step="1" inputmode="numeric">
-<label>Nama Muat</label><input id="mNama" placeholder="nama petugas muat">
-<label>Tujuan</label><input id="mTujuan" placeholder="opsional">
-<label>Keterangan</label><input id="mKet" placeholder="opsional">
-<button class="btn bt" onclick="mTambahMuatan()">+ Tambah Muatan</button>
-</div>
-
-<div id="mDaftarBox" class="card" style="display:none;margin-top:10px">
-<b>Daftar Muatan (<span id="mJmlMuatan">0</span> palet)</b>
-<div id="mDaftar"></div>
-<button class="btn g" id="mSaveSemua" onclick="mSimpanSemua()">Simpan Semua Muatan</button>
-<button class="btn o" onclick="mKosongkanDaftar()">Kosongkan Daftar</button>
-</div>
-
-<button class="btn o" onclick="mKosongkan()">Kosongkan Form</button>
-<div id="mMsg" style="margin-top:8px;font-size:13px"></div>
+<section id="fg_muat" class="tab"><div class="card"><div class="row2"><div><label>Tanggal</label><input id="mTgl" type="date"></div><div><label>Shift</label><select id="mShift"><option value="">- pilih -</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div></div><button class="btn g" onclick="mBukaScan()">📷 Scan Barcode Palet</button><label style="margin-top:8px">atau ketik No. Palet (FG)</label><input id="mPalet" placeholder="contoh: FG-26/11/001" onkeydown="if(event.key==='Enter')mCari()"><button class="btn" onclick="mCari()">CARI PALET</button><div id="mInfo" class="card" style="display:none"><div class="r"><span>No. Palet</span><b id="miPalet">-</b></div><div class="r"><span>Produk</span><b id="miProduk">-</b></div><div class="r"><span>TF</span><b id="miTf">-</b></div><div class="r"><span>Qty produksi</span><b id="miQty">-</b></div><div class="r"><span>Sisa</span><b id="miSisa">-</b></div><div class="r"><span>Diproduksi</span><b id="miProd">-</b></div></div><div id="mForm" style="display:none"><label>Qty muat (Box)</label><input id="mQty" type="number" step="1" inputmode="numeric"><label>Nama Muat</label><input id="mNama" placeholder="nama petugas muat"><label>Tujuan</label><input id="mTujuan" placeholder="opsional"><label>Keterangan</label><input id="mKet" placeholder="opsional"><button class="btn g" id="mSave" onclick="mSimpan()">Simpan Muat</button></div><button class="btn o" onclick="mKosongkan()">Kosongkan Form</button><div id="mMsg" style="margin-top:8px;font-size:13px"></div></div></section>
 <section id="fg_terima" class="tab"><div class="card"><div style="font-size:12px;color:#5B6472;margin-bottom:8px">Scan barcode No. Kitir, isi qty yang diterima per palet, lalu simpan konfirmasi.</div><button class="btn k" onclick="bukaScan()">📷 Scan Barcode Kitir</button><div class="manualRow"><input type="text" id="fKitir" placeholder="atau ketik No. Kitir"><button class="btn" style="width:auto;margin-top:0;padding:10px 14px" onclick="cariKitirManual()">CARI</button></div><div id="scanInfo" style="font-size:12px;color:#5B6472;margin-top:6px"></div><div id="msgTerima" style="font-size:13px;margin-top:6px"></div></div><div id="area" class="card" style="display:none"><div id="infoBox"><div class="r"><span>No. Kitir</span><b id="iKitir">-</b></div><div class="r"><span>Tujuan</span><b id="iTujuan">-</b></div><div class="r"><span>Jumlah Palet</span><b id="iJml">-</b></div></div><table><thead id="thead"></thead><tbody id="tabel"></tbody></table><div id="catatanBox"></div><div style="margin-top:14px"><label>Nama Penerima</label><input type="text" id="fNamaTerima" placeholder="Nama penerima"></div><button id="btnSimpan" class="btn g" onclick="simpanTerima()">Simpan Konfirmasi</button><button id="btnBaru" class="btn o" style="display:none" onclick="kosongkanTerima()">Terima Kitir Lain</button><button class="btn wa" style="background:#25D366" onclick="terimaShareWa()">Share WA</button></div></section>
 <div id="fgScanModal" class="scanModal"><div class="scanBox"><div style="font-weight:bold;text-align:center;margin-bottom:8px">Scan Barcode</div><div id="fgReader" class="reader" style="height:260px"></div><button class="btn o" onclick="tutupScanSemua()">Tutup Kamera</button></div></div></div>
 
@@ -368,106 +352,15 @@ function kitirPulihkan(){
 </script>
 
 <script>
-var mItem = null, MUAT_LIST = [];
-
-function mMsg(t,c){ var e = document.getElementById('mMsg'); e.textContent = t; e.className = c || ''; }
-
-function mBukaScan(){
-  document.getElementById('fgScanModal').style.display = 'block';
-  mQr = new Html5Qrcode('fgReader');
-  mQr.start({facingMode:'environment'}, {fps:10, qrbox:{width:240, height:120}}, function(decoded){ mTutupScan(); document.getElementById('mPalet').value = String(decoded).trim(); mCari(); }, function(){}).catch(function(e){ document.getElementById('fgScanModal').style.display = 'none'; mQr = null; mMsg('Kamera gagal dibuka: '+e,'bad'); });
-}
-function mTutupScan(){
-  document.getElementById('fgScanModal').style.display = 'none';
-  if(mQr){ mQr.stop().then(function(){ mQr.clear(); }).catch(function(){}); mQr = null; }
-}
-function mCari(){
-  var palet = document.getElementById('mPalet').value.trim();
-  if(!palet){ mMsg('No. Palet belum diisi','bad'); return; }
-  mMsg('Mencari...','');
-  api({action:'muatCari', palet:palet}).then(function(res){
-    if(!res.ok){ mItem = null; document.getElementById('mInfo').style.display = 'none'; document.getElementById('mForm').style.display = 'none'; mMsg(res.error || 'Palet tidak ditemukan','bad'); return; }
-    mItem = res.item;
-    document.getElementById('miPalet').textContent = mItem.palet;
-    document.getElementById('miProduk').textContent = mItem.namaProduk;
-    document.getElementById('miTf').textContent = mItem.tf;
-    document.getElementById('miQty').textContent = fmtN(mItem.qty)+' Box';
-    document.getElementById('miSisa').textContent = fmtN(mItem.sisa)+' Box';
-    document.getElementById('miProd').textContent = mItem.tglProduksi+' '+mItem.jamProduksi+' | Shift '+mItem.shiftProduksi+' | '+mItem.namaProduksi;
-    document.getElementById('mInfo').style.display = 'block';
-    document.getElementById('mForm').style.display = 'block';
-    document.getElementById('mQty').max = mItem.sisa;
-    document.getElementById('mQty').value = '';
-    mMsg('Palet ditemukan. Isi Qty lalu + Tambah Muatan.','ok');
-  }).catch(function(e){ mMsg('Gagal mencari: '+e.message,'bad'); });
-}
-function mTambahMuatan(){
-  if(!mItem){ mMsg('Cari palet dulu','bad'); return; }
-  var qty = parseFloat(document.getElementById('mQty').value);
-  var nama = document.getElementById('mNama').value.trim();
-  var tgl = document.getElementById('mTgl').value;
-  var shift = document.getElementById('mShift').value;
-  if(!tgl){ mMsg('Tanggal belum diisi','bad'); return; }
-  if(!shift){ mMsg('Shift belum dipilih','bad'); return; }
-  if(isNaN(qty) || qty <= 0){ mMsg('Qty muat belum valid','bad'); return; }
-  if(qty > mItem.sisa){ mMsg('Qty melebihi sisa ('+fmtN(mItem.sisa)+')','bad'); return; }
-  if(!nama){ mMsg('Nama muat belum diisi','bad'); return; }
-  // Cek duplikat palet yang sama
-  if(MUAT_LIST.some(function(x){ return x.palet === mItem.palet; })){ mMsg('Palet ini sudah ada di daftar','bad'); return; }
-
-  MUAT_LIST.push({
-    palet:mItem.palet, produk:mItem.namaProduk, tf:mItem.tf,
-    qty:qty, namaMuat:nama,
-    tujuan:document.getElementById('mTujuan').value.trim(),
-    keterangan:document.getElementById('mKet').value.trim(),
-    tanggal:tgl, shift:shift
-  });
-  mRenderMuatan();
-  // Kosongkan scan untuk palet berikutnya, tapi Nama / Tujuan / Tanggal / Shift tetap
-  mItem = null;
-  document.getElementById('mPalet').value = '';
-  document.getElementById('mQty').value = '';
-  document.getElementById('mInfo').style.display = 'none';
-  document.getElementById('mForm').style.display = 'none';
-  mMsg('✅ Ditambah ke daftar. Scan palet berikutnya.','ok');
-}
-function mRenderMuatan(){
-  document.getElementById('mDaftarBox').style.display = MUAT_LIST.length ? 'block' : 'none';
-  document.getElementById('mJmlMuatan').textContent = MUAT_LIST.length;
-  document.getElementById('mDaftar').innerHTML = MUAT_LIST.map(function(it, i){
-    return '<div class="item"><b>'+esc(it.palet)+'</b> | '+esc(it.produk)+' | TF '+esc(it.tf)+'<br>Qty: '+fmtN(it.qty)+' Box | '+esc(it.namaMuat)+'<br><button class="btn br" style="margin-top:6px;padding:8px" onclick="mHapusMuatan('+i+')">Hapus</button></div>';
-  }).join('');
-}
-function mHapusMuatan(i){ MUAT_LIST.splice(i,1); mRenderMuatan(); }
-function mKosongkanDaftar(){ MUAT_LIST = []; mRenderMuatan(); mMsg('Daftar dikosongkan.','ok'); }
-
-function mSimpanSemua(){
-  if(!MUAT_LIST.length){ mMsg('Daftar muatan masih kosong. Tambah dulu.','bad'); return; }
-  var btn = document.getElementById('mSaveSemua');
-  btn.disabled = true; mMsg('Menyimpan '+MUAT_LIST.length+' palet...','');
-  var janji = Promise.resolve(); var gagal = 0;
-  MUAT_LIST.forEach(function(it){
-    janji = janji.then(function(){
-      var data = {_app:'muat', tanggal:it.tanggal, jam:jamHM(), shift:it.shift, palet:it.palet, qty:it.qty, namaMuat:it.namaMuat, tujuan:it.tujuan, keterangan:it.keterangan};
-      return api({action:'save', payload:JSON.stringify(data)}).then(function(res){ if(!res.ok) gagal++; }).catch(function(){ gagal++; });
-    });
-  });
-  janji.then(function(){
-    btn.disabled = false;
-    if(gagal === 0){ mMsg('✅ Semua '+MUAT_LIST.length+' palet tersimpan.','ok'); MUAT_LIST = []; mRenderMuatan(); mKosongkan(); }
-    else{ mMsg('Tersimpan sebagian, '+gagal+' gagal. Coba lagi.','bad'); }
-  });
-}
-function mSimpan(){ mSimpanSemua(); } // biar tombol lama kalau masih ada tidak error
-
-function mKosongkan(){
-  mItem = null;
-  ['mPalet','mQty','mNama','mTujuan','mKet','mShift'].forEach(function(id){ document.getElementById(id).value = ''; });
-  document.getElementById('mInfo').style.display = 'none';
-  document.getElementById('mForm').style.display = 'none';
-  document.getElementById('mTgl').value = hariIni();
-  mMsg('Form dikosongkan.','ok');
-}
+var mItem=null,kitirAktif=null,itemsAktif=[],html5QrCode=null,mQr=null;
+function fgTab(id){document.querySelectorAll('#appFg .tab').forEach(function(s){s.classList.toggle('on',s.id==='fg_'+id);});document.querySelectorAll('#appFg nav button').forEach(function(b){b.classList.toggle('on',b.id==='fg_nav_'+id);});if(id==='muat'&&!document.getElementById('mTgl').value)document.getElementById('mTgl').value=hariIni();}
+function tutupScanSemua(){if(mQr)mTutupScan();else tutupScan();}
+function mMsg(t,c){var e=document.getElementById('mMsg');e.textContent=t;e.className=c||'';}
+function mBukaScan(){document.getElementById('fgScanModal').style.display='block';mQr=new Html5Qrcode('fgReader');mQr.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:120}},function(decoded){mTutupScan();document.getElementById('mPalet').value=String(decoded).trim();mCari();},function(){}).catch(function(e){document.getElementById('fgScanModal').style.display='none';mQr=null;mMsg('Kamera gagal dibuka: '+e,'bad');});}
+function mTutupScan(){document.getElementById('fgScanModal').style.display='none';if(mQr){mQr.stop().then(function(){mQr.clear();}).catch(function(){});mQr=null;}}
+function mCari(){var palet=document.getElementById('mPalet').value.trim();if(!palet){mMsg('No. Palet belum diisi','bad');return;}mMsg('Mencari...','');api({action:'muatCari',palet:palet}).then(function(res){if(!res.ok){mItem=null;document.getElementById('mInfo').style.display='none';document.getElementById('mForm').style.display='none';mMsg(res.error||'Palet tidak ditemukan','bad');return;}mItem=res.item;document.getElementById('miPalet').textContent=mItem.palet;document.getElementById('miProduk').textContent=mItem.namaProduk;document.getElementById('miTf').textContent=mItem.tf;document.getElementById('miQty').textContent=fmtN(mItem.qty)+' Box';document.getElementById('miSisa').textContent=fmtN(mItem.sisa)+' Box';document.getElementById('miProd').textContent=mItem.tglProduksi+' '+mItem.jamProduksi+' | Shift '+mItem.shiftProduksi+' | '+mItem.namaProduksi;document.getElementById('mInfo').style.display='block';document.getElementById('mForm').style.display='block';document.getElementById('mQty').max=mItem.sisa;document.getElementById('mQty').value='';document.getElementById('mSave').disabled=false;mMsg('Palet ditemukan.','ok');}).catch(function(e){mMsg('Gagal mencari: '+e.message,'bad');});}
+function mSimpan(){var tgl=document.getElementById('mTgl').value,shift=document.getElementById('mShift').value;var qty=parseFloat(document.getElementById('mQty').value),nama=document.getElementById('mNama').value.trim();if(!tgl){mMsg('Tanggal belum diisi','bad');return;}if(!shift){mMsg('Shift belum dipilih','bad');return;}if(!mItem){mMsg('Cari palet dulu','bad');return;}if(isNaN(qty)||qty<=0){mMsg('Qty muat belum valid','bad');return;}if(qty>mItem.sisa){mMsg('Qty melebihi sisa ('+fmtN(mItem.sisa)+')','bad');return;}if(!nama){mMsg('Nama muat belum diisi','bad');return;}var data={_app:'muat',tanggal:tgl,jam:jamHM(),shift:shift,palet:mItem.palet,qty:qty,namaMuat:nama,tujuan:document.getElementById('mTujuan').value.trim(),keterangan:document.getElementById('mKet').value.trim()};document.getElementById('mSave').disabled=true;mMsg('Menyimpan...','');api({action:'save',payload:JSON.stringify(data)}).then(function(res){if(res.ok){mMsg('✅ Tersimpan. Sisa: '+fmtN(res.sisa)+' Box','ok');document.getElementById('mQty').value='';document.getElementById('mSave').disabled=false;mCari();}else{document.getElementById('mSave').disabled=false;mMsg('❌ Gagal: '+(res.error||''),'bad');}}).catch(function(e){document.getElementById('mSave').disabled=false;mMsg('❌ Gagal: '+e.message,'bad');});}
+function mKosongkan(){mItem=null;['mPalet','mQty','mNama','mTujuan','mKet','mShift'].forEach(function(id){document.getElementById(id).value='';});document.getElementById('mInfo').style.display='none';document.getElementById('mForm').style.display='none';document.getElementById('mTgl').value=hariIni();mMsg('Form dikosongkan.','ok');}
 function setMsg(t,c){var e=document.getElementById('msgTerima');e.textContent=t;e.className=c||'';}
 function cariKitir(kode){kode=String(kode||'').trim().toUpperCase();if(!kode){setMsg('No. Kitir kosong','bad');return;}setMsg('Mencari '+kode+'...','');document.getElementById('scanInfo').textContent='No. Kitir: '+kode;api({action:'kitirCari',kitir:kode}).then(function(res){if(res&&res.ok){tampilKitir(res);}else{document.getElementById('area').style.display='none';setMsg((res&&res.error)||'Kitir tidak ditemukan','bad');}}).catch(function(e){setMsg('Gagal: '+e.message,'bad');});}
 function cariKitirManual(){cariKitir(document.getElementById('fKitir').value);}
