@@ -392,22 +392,58 @@ function mRenderMuatan(){
 }
 function mHapusMuatan(i){ MUAT_LIST.splice(i,1); mRenderMuatan(); }
 function mKosongkanDaftar(){ MUAT_LIST = []; mRenderMuatan(); mMsg('Daftar dikosongkan.','ok'); }
+var NO_KITIR_TERAKHIR = '';
+
+function mBulanKitir(){
+  var d = new Date();
+  return String(d.getFullYear()).slice(2) + '/' + String(d.getMonth()+1).padStart(2,'0');
+}
+
+function mAmbilNoKitirBerikutnya(){
+  var bln = mBulanKitir();
+  // Coba ambil urutan terakhir dari Sheet
+  return api({action:'kitirTerakhir', bulan:bln}).then(function(res){
+    var next = 1;
+    if(res && res.ok && res.nomor){
+      // res.nomor contoh: "KTR-26/11/05" -> ambil 05
+      var parts = String(res.nomor).split('/');
+      var last = parseInt(parts[2] || '0', 10);
+      if(!isNaN(last)) next = last + 1;
+    } else {
+      // Kalau backend belum ada action kitirTerakhir, pakai counter lokal per bulan
+      var key = 'kitirSeq_' + bln;
+      var saved = parseInt(localStorage.getItem(key) || '0', 10);
+      next = saved + 1;
+    }
+    try{ localStorage.setItem('kitirSeq_' + bln, String(next)); }catch(e){}
+    return 'KTR-' + bln + '/' + String(next).padStart(2,'0');
+  }).catch(function(){
+    var key2 = 'kitirSeq_' + bln;
+    var saved2 = parseInt(localStorage.getItem(key2) || '0', 10) + 1;
+    try{ localStorage.setItem(key2, String(saved2)); }catch(e){}
+    return 'KTR-' + bln + '/' + String(saved2).padStart(2,'0');
+  });
+}
+
 function mSimpanSemua(){
   if(!MUAT_LIST.length){ mMsg('Daftar muatan masih kosong. Tambah dulu.','bad'); return; }
   var btn = document.getElementById('mSaveSemua');
-  btn.disabled = true; mMsg('Menyimpan '+MUAT_LIST.length+' palet...','');
-  var janji = Promise.resolve(); var gagal = 0;
-  MUAT_LIST.forEach(function(it){
-    janji = janji.then(function(){
-      var data = {_app:'muat', tanggal:it.tanggal, jam:jamHM(), shift:it.shift, palet:it.palet, qty:it.qty, namaMuat:it.namaMuat, tujuan:it.tujuan, keterangan:it.keterangan};
-      return api({action:'save', payload:JSON.stringify(data)}).then(function(res){ if(!res.ok) gagal++; }).catch(function(){ gagal++; });
+  btn.disabled = true; mMsg('Membuat No. Kitir...','');
+  mAmbilNoKitirBerikutnya().then(function(noKitir){
+    NO_KITIR_TERAKHIR = noKitir;
+    var payload = {_app:'kitir', kitir:NO_KITIR_TERAKHIR, tanggal:MUAT_LIST[0].tanggal, jam:jamHM(), shift:MUAT_LIST[0].shift, namaMuat:MUAT_LIST[0].namaMuat, tujuan:MUAT_LIST[0].tujuan, keterangan:MUAT_LIST[0].keterangan, items:MUAT_LIST};
+    return api({action:'save', payload:JSON.stringify(payload)}).then(function(res){
+      btn.disabled = false;
+      if(res && res.ok){
+        mMsg('✅ Kitir '+NO_KITIR_TERAKHIR+' tersimpan ('+MUAT_LIST.length+' palet). Silakan Cetak Barcode Kitir.','ok');
+        document.getElementById('mKitirBox').style.display = 'block';
+        document.getElementById('mNoKitir').textContent = NO_KITIR_TERAKHIR;
+        MUAT_LIST = []; mRenderMuatan(); mKosongkan();
+      } else {
+        mMsg('❌ Gagal: '+((res && res.error) || 'tidak diketahui'),'bad');
+      }
     });
-  });
-  janji.then(function(){
-    btn.disabled = false;
-    if(gagal === 0){ mMsg('✅ Semua '+MUAT_LIST.length+' palet tersimpan.','ok'); MUAT_LIST = []; mRenderMuatan(); mKosongkan(); }
-    else{ mMsg('Tersimpan sebagian, '+gagal+' gagal. Coba lagi.','bad'); }
-  });
+  }).catch(function(e){ btn.disabled = false; mMsg('❌ Gagal buat No. Kitir: '+e.message,'bad'); });
 }
 function mSimpan(){ mSimpanSemua(); }
 function fgTab(id){document.querySelectorAll('#appFg .tab').forEach(function(s){s.classList.toggle('on',s.id==='fg_'+id);});document.querySelectorAll('#appFg nav button').forEach(function(b){b.classList.toggle('on',b.id==='fg_nav_'+id);});if(id==='muat'&&!document.getElementById('mTgl').value)document.getElementById('mTgl').value=hariIni();}
