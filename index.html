@@ -480,12 +480,13 @@ if ('serviceWorker' in navigator) {
           <div class="r"><span>Sisa</span><b id="miSisa">-</b></div>
           <div class="r"><span>Diproduksi</span><b id="miProd">-</b></div>
         </div>
-        <div id="mForm" style="display:none">
+          <div id="mForm" style="display:none">
           <label>Qty muat (Box)</label><input id="mQty" type="number" step="1" inputmode="numeric">
           <label>Nama Muat</label><input id="mNama" placeholder="nama petugas muat">
           <label>Tujuan</label><input id="mTujuan" placeholder="contoh: TF13">
           <label>Keterangan</label><input id="mKet" placeholder="opsional">
-          <button class="btn g" id="mSave" onclick="FG.mSimpan()">Simpan Muat</button>
+          <button class="btn g" id="mBtnSementara" onclick="FG.mSimpanSementara()">Simpan Sementara (tambah palet lagi)</button>
+          <button class="btn" id="mBtnSelesai" onclick="FG.mSimpanSelesai()">Simpan Selesai</button>
         </div>
         <div id="mMsg" class="msgLine"></div>
         <div id="mTambah" style="display:none;margin-top:8px">
@@ -1894,9 +1895,10 @@ function tutupScan(){
 }
 function tutupScanSemua(){ if(mQr) mTutupScan(); else tutupScan(); }
 
-/* ===== KITIR (otomatis) ===== */
+/* ===== KITIR ===== */
+function kMsg(t,c){ $('kInfo').textContent=t; $('kInfo').className=c||''; }
 function kRender(res){
-  kData=res; muatKitir=res.kitir;
+  kData=res;
   $('kArea').style.display='block';
   $('kNo').textContent=res.kitir;
   $('kTujuanView').textContent=res.tujuan||'-';
@@ -1908,9 +1910,10 @@ function kRender(res){
     return '<tr><td>'+esc(it.palet)+'</td><td>'+esc(it.produk)+'</td><td>'+fmtN(it.qty)+'</td><td>'+esc(it.nama)+'</td></tr>';
   }).join('');
 }
-function kMsg(t,c){ $('kInfo').textContent=t; $('kInfo').className=c||''; }
-
-// Buat kitir baru otomatis, dipanggil saat Simpan Muat dan belum ada kitir aktif
+function refreshKitir(no){
+  return api({action:'kitirCari', kitir:no}).then(function(res){ if(res.ok) kRender(res); return res; });
+}
+// Buat kitir otomatis jika belum ada kitir aktif
 function pastikanKitir(tgl,shift,tujuan){
   if(muatKitir) return Promise.resolve(muatKitir);
   var data={ _app:'kitirbuat', tanggal:tgl, jam:jamHM(), shift:shift, tujuan:tujuan };
@@ -1934,6 +1937,9 @@ function mTutupScan(){
   $('fgScanModal').style.display='none';
   if(mQr){ mQr.stop().then(function(){ mQr.clear(); }).catch(function(){}); mQr=null; }
 }
+function mBtnLock(on){ $('mBtnSementara').disabled=on; $('mBtnSelesai').disabled=on; }
+
+// Cari palet: langsung menampilkan form dan dua tombol
 function mCari(){
   var palet=$('mPalet').value.trim();
   if(!palet){ mMsg('No. Palet belum diisi','bad'); return; }
@@ -1954,16 +1960,19 @@ function mCari(){
     $('miProd').textContent=mItem.tglProduksi+' '+mItem.jamProduksi+' | Shift '+mItem.shiftProduksi+' | '+mItem.namaProduksi;
     $('mInfo').style.display='block';
     $('mForm').style.display='block';
-    $('mTambah').style.display='none';
     $('mQty').max=mItem.sisa;
     $('mQty').value='';
-    $('mSave').disabled=false;
-    mMsg('Palet ditemukan. Isi qty muat lalu Simpan Muat.','ok');
+    if(muatKitir){ $('mTujuan').disabled=true; }
+    mBtnLock(false);
+    mMsg('Palet ditemukan. Isi qty dan nama muat, lalu pilih tombol simpan.','ok');
   }).catch(function(e){ mMsg('Gagal mencari: '+e.message,'bad'); });
 }
-function mSimpan(){
+
+// mode: 'sementara' (kitir tetap aktif) atau 'selesai' (kitir ditutup)
+function mSimpan(mode){
   var tgl=$('mTgl').value, shift=$('mShift').value;
-  var qty=parseFloat($('mQty').value), nama=$('mNama').value.trim(), tujuan=$('mTujuan').value.trim();
+  var qty=parseFloat($('mQty').value), nama=$('mNama').value.trim();
+  var tujuan=$('mTujuan').value.trim();
   if(!tgl){ mMsg('Tanggal belum diisi','bad'); return; }
   if(!shift){ mMsg('Shift belum dipilih','bad'); return; }
   if(!mItem){ mMsg('Cari palet dulu','bad'); return; }
@@ -1972,74 +1981,70 @@ function mSimpan(){
   if(!nama){ mMsg('Nama muat belum diisi','bad'); return; }
   if(!muatKitir && !tujuan){ mMsg('Tujuan belum diisi (dipakai untuk membuat kitir)','bad'); return; }
 
-  var jam=jamHM();
-  var palet=mItem.palet, produk=mItem.namaProduk;
-  $('mSave').disabled=true;
+  var jam=jamHM(), palet=mItem.palet, produk=mItem.namaProduk, sisa=0;
+  mBtnLock(true);
   mMsg('Menyimpan...','');
 
   // 1. Simpan muat
-  var data={ _app:'muat', tanggal:tgl, jam:jam, shift:shift, palet:palet, qty:qty,
-    namaMuat:nama, tujuan:tujuan, keterangan:$('mKet').value.trim() };
-  api({action:'save', payload:JSON.stringify(data)}).then(function(res){
-    if(!res.ok) throw new Error(res.error||'tidak diketahui');
-    // 2. Pastikan kitir ada (dibuat otomatis jika belum)
-    return pastikanKitir(tgl,shift,tujuan).then(function(no){
-      // 3. Masukkan palet ke kitir
-      return api({action:'save', payload:JSON.stringify({ _app:'kitirtambah', kitir:no,
-        tanggal:tgl, jam:jam, shift:shift, palet:palet, produk:produk, qty:qty, namaMuat:nama })})
-        .then(function(r2){
-          if(!r2.ok) throw new Error(r2.error||'gagal masuk kitir');
-          return { sisa:res.sisa, no:no };
-        });
+  api({action:'save', payload:JSON.stringify({ _app:'muat', tanggal:tgl, jam:jam, shift:shift,
+    palet:palet, qty:qty, namaMuat:nama, tujuan:tujuan, keterangan:$('mKet').value.trim() })})
+  .then(function(res){
+    if(!res.ok) throw new Error(res.error||'gagal simpan muat');
+    sisa=res.sisa;
+    // 2. Pastikan kitir ada
+    return pastikanKitir(tgl,shift,tujuan);
+  }).then(function(no){
+    // 3. Masukkan palet ke kitir
+    return api({action:'save', payload:JSON.stringify({ _app:'kitirtambah', kitir:no,
+      tanggal:tgl, jam:jam, shift:shift, palet:palet, produk:produk, qty:qty, namaMuat:nama })})
+    .then(function(r2){
+      if(!r2.ok) throw new Error(r2.error||'gagal masuk kitir');
+      return no;
     });
-  }).then(function(r){
-    $('mSave').disabled=false;
-    mMsg('✅ Tersimpan. Sisa palet: '+fmtN(r.sisa)+' Box. Masuk kitir '+r.no+'.','ok');
-    $('mQty').value='';
-    $('mTujuan').disabled=true;
-    $('mTambah').style.display='block';
-    $('mForm').style.display='none';
-    $('mInfo').style.display='none';
-    refreshKitir(r.no);
+  }).then(function(no){
+    mBtnLock(false);
+    return refreshKitir(no).then(function(){
+      // Bersihkan form palet
+      mItem=null;
+      ['mPalet','mQty','mNama','mKet'].forEach(function(id){ $(id).value=''; });
+      $('mInfo').style.display='none'; $('mForm').style.display='none';
+      $('mTujuan').disabled=true;
+      if(mode==='selesai'){
+        kMsg('✅ Kitir '+no+' selesai. Share WA dan Cetak masih bisa dipakai.','ok');
+        muatKitir=null;
+        $('mTujuan').disabled=false; $('mTujuan').value='';
+        mMsg('Tersimpan. Sisa palet: '+fmtN(sisa)+' Box. Masuk kitir '+no+'.','ok');
+      } else {
+        kMsg('Kitir '+no+' aktif. Scan palet berikutnya, lalu pilih tombol simpan.','ok');
+        mMsg('✅ Tersimpan. Sisa palet: '+fmtN(sisa)+' Box. Masuk kitir '+no+'. Scan palet berikutnya.','ok');
+        $('mPalet').focus();
+      }
+    });
   }).catch(function(e){
-    $('mSave').disabled=false;
+    mBtnLock(false);
     mMsg('❌ '+e.message,'bad');
   });
 }
-// Tambah muat: palet berikutnya masuk kitir yang sama
-function mTambahMuat(){
-  mItem=null;
-  ['mPalet','mQty','mNama','mKet'].forEach(function(id){ $(id).value=''; });
-  $('mTujuan').disabled=true;
-  $('mInfo').style.display='none';
-  $('mTambah').style.display='none';
-  $('mForm').style.display='none';
-  $('mPalet').focus();
-  mMsg('Scan atau ketik palet berikutnya untuk kitir '+muatKitir+'.','ok');
-}
-function refreshKitir(no){
-  api({action:'kitirCari', kitir:no}).then(function(res){ if(res.ok) kRender(res); }).catch(function(){});
-}
-function simpanSementara(){
-  if(!muatKitir){ kMsg('Belum ada kitir aktif','bad'); return; }
-  api({action:'kitirCari', kitir:muatKitir}).then(function(res){
-    if(!res.ok){ kMsg('❌ '+(res.error||'gagal'),'bad'); return; }
-    kRender(res);
-    kMsg('✅ Kitir '+muatKitir+' tersimpan sementara ('+res.items.length+' palet). Bisa dilanjutkan dengan No. Kitir ini.','ok');
-  }).catch(function(e){ kMsg('❌ Gagal: '+e.message,'bad'); });
-}
+function mSimpanSementara(){ mSimpan('sementara'); }
+function mSimpanSelesai(){ mSimpan('selesai'); }
+
+// LANJUT: buka kitir yang sudah ada, lalu bisa tambah palet lagi
 function lanjutKitir(){
   var no=$('kCari').value.trim().toUpperCase();
   if(!no){ kMsg('Ketik No. Kitir dulu','bad'); return; }
+  kMsg('Memuat kitir '+no+'...','');
   api({action:'kitirCari', kitir:no}).then(function(res){
     if(!res.ok){ kMsg('❌ '+(res.error||'Kitir tidak ditemukan'),'bad'); return; }
     muatKitir=res.kitir;
     $('mTujuan').value=res.tujuan||''; $('mTujuan').disabled=true;
+    mItem=null;
+    $('mInfo').style.display='none'; $('mForm').style.display='none';
     kRender(res);
-    $('mTambah').style.display='block';
-    kMsg('Kitir '+res.kitir+' dimuat ('+res.items.length+' palet). Lanjutkan Tambah Muat.','ok');
+    kMsg('Kitir '+res.kitir+' dibuka ('+res.items.length+' palet). Scan palet berikutnya.','ok');
+    $('mPalet').focus();
   }).catch(function(e){ kMsg('❌ Gagal: '+e.message,'bad'); });
 }
+
 function kitirShareWa(){
   if(!kData||!kData.items.length){ kMsg('Belum ada palet di kitir','bad'); return; }
   var total=0;
@@ -2075,14 +2080,14 @@ function tutupKitir(){
   muatKitir=null; kData=null;
   $('kArea').style.display='none';
   $('mTujuan').disabled=false; $('mTujuan').value='';
-  $('mTambah').style.display='none';
-  kMsg('Kitir ditutup. Simpan Muat berikutnya akan membuat kitir baru.','ok');
+  kMsg('Kitir ditutup. Data tetap tersimpan.','ok');
 }
 function mKosongkan(){
   mItem=null;
-  ['mPalet','mQty','mNama','mTujuan','mKet','mShift'].forEach(function(id){ $(id).value=''; });
-  $('mTujuan').disabled=false;
-  $('mInfo').style.display='none'; $('mForm').style.display='none'; $('mTambah').style.display='none';
+  ['mPalet','mQty','mNama','mKet'].forEach(function(id){ $(id).value=''; });
+  $('mInfo').style.display='none'; $('mForm').style.display='none';
+  if(!muatKitir){ $('mTujuan').value=''; $('mTujuan').disabled=false; }
+  $('mShift').value='';
   $('mTgl').value=hariIni();
   mMsg('Form dikosongkan.','ok');
 }
@@ -2187,7 +2192,8 @@ function bukaScan(){
 
 return {
   masuk:masuk, tab:tab,
-  mBukaScan:mBukaScan, mCari:mCari, mSimpan:mSimpan, mTambahMuat:mTambahMuat, mKosongkan:mKosongkan,
+  mBukaScan:mBukaScan, mCari:mCari, mSimpanSementara:mSimpanSementara, mSimpanSelesai:mSimpanSelesai,
+  mKosongkan:mKosongkan, lanjutKitir:lanjutKitir,
   kitirShareWa:kitirShareWa, cetakKitir:cetakKitir, tutupKitir:tutupKitir,
   bukaScan:bukaScan, cariKitirManual:cariKitirManual, hitungSelisih:hitungSelisih,
   simpanTerima:simpanTerima, kosongkanTerima:kosongkanTerima, terimaShareWa:terimaShareWa,
