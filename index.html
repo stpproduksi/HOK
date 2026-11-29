@@ -186,6 +186,11 @@ if ('serviceWorker' in navigator) {
         </div>
         <label>Nama Operator Thermo</label><select id="tfThermo"></select>
         <button class="btn g" id="tfSave" onclick="TF.tfSimpan()">Simpan</button>
+        <button class="btn g" onclick="FG.simpanSementara()">Simpan Sementara</button>
+        <div class="manualRow" style="margin-top:8px">
+        <input id="kCari" placeholder="No. Kitir untuk dilanjutkan">
+        <button class="btn" style="width:auto;margin-top:0" onclick="FG.lanjutKitir()">LANJUT</button>
+        </div>
         <button class="btn wa" id="tfShare" onclick="TF.tfShareWa()" disabled>Share WA</button>
         <button class="btn o" onclick="TF.tfKosongkan()">Kosongkan Form</button>
         <button class="btn o" style="margin-top:12px" onclick="TF.tfTampilRiwayat()">Riwayat Simpan (Share Ulang)</button>
@@ -2005,6 +2010,26 @@ function mTambahMuat(){
 }
 function refreshKitir(no){
   api({action:'kitirCari', kitir:no}).then(function(res){ if(res.ok) kRender(res); }).catch(function(){});
+}
+function simpanSementara(){
+  if(!muatKitir){ kMsg('Belum ada kitir aktif','bad'); return; }
+  api({action:'kitirCari', kitir:muatKitir}).then(function(res){
+    if(!res.ok){ kMsg('❌ '+(res.error||'gagal'),'bad'); return; }
+    kRender(res);
+    kMsg('✅ Kitir '+muatKitir+' tersimpan sementara ('+res.items.length+' palet). Bisa dilanjutkan dengan No. Kitir ini.','ok');
+  }).catch(function(e){ kMsg('❌ Gagal: '+e.message,'bad'); });
+}
+function lanjutKitir(){
+  var no=$('kCari').value.trim().toUpperCase();
+  if(!no){ kMsg('Ketik No. Kitir dulu','bad'); return; }
+  api({action:'kitirCari', kitir:no}).then(function(res){
+    if(!res.ok){ kMsg('❌ '+(res.error||'Kitir tidak ditemukan'),'bad'); return; }
+    muatKitir=res.kitir;
+    $('mTujuan').value=res.tujuan||''; $('mTujuan').disabled=true;
+    kRender(res);
+    $('mTambah').style.display='block';
+    kMsg('Kitir '+res.kitir+' dimuat ('+res.items.length+' palet). Lanjutkan Tambah Muat.','ok');
+  }).catch(function(e){ kMsg('❌ Gagal: '+e.message,'bad'); });
 }
 function kitirShareWa(){
   if(!kData||!kData.items.length){ kMsg('Belum ada palet di kitir','bad'); return; }
