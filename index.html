@@ -159,6 +159,13 @@ if ('serviceWorker' in navigator) {
 
     <!-- NAIK TF -->
     <section id="naiktf" class="tab">
+        <div class="card">
+        <label>Tujuan Kitir</label>
+        <input id="kTujuan" placeholder="contoh: TF13">
+        <button class="btn" onclick="FG.buatKitir()">+ Buat Kitir Baru</button>
+        <div id="kInfo" class="msgLine"></div>
+        <button id="kTutup" class="btn o" style="display:none" onclick="FG.tutupKitir()">Tutup Kitir</button>
+      </div>
       <div class="card">
         <label>Tanggal</label><input id="tfTgl" type="date">
         <label>Shift</label>
@@ -1823,9 +1830,9 @@ return {
 var FG = (function(){
 var R=document.getElementById('app-fg');
 var $=function(id){ return R.querySelector('#'+id); };
-var WEBAPP_URL='https://script.google.com/macros/s/AKfycby0PIUTqnwV9PCsmRnVrfXNkwwoZUUxOfKnE65wD7aJw5iYcjN2Eso7oan200PQj59wvg/exec';
+var WEBAPP_URL='https://script.google.com/macros/s/AKfycbxp5L0rGdC0ki2M18YjNnylr0aAOXDLCzW5k84fJhT7aCkdlFrPeOY2tH0b75MMjDJh/exec';
 var KEY='', MENU_USER=[];
-var mItem=null, kitirAktif=null, itemsAktif=[], html5QrCode=null, mQr=null;
+var mItem=null, kitirAktif=null, itemsAktif=[], html5QrCode=null, mQr=null, muatKitir=null;
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function hariIni(){ var d=new Date(),z=function(n){return String(n).padStart(2,'0');}; return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
@@ -1861,6 +1868,31 @@ function tutupScan(){
   if(html5QrCode){ html5QrCode.stop().then(function(){ html5QrCode.clear(); }).catch(function(){}); html5QrCode=null; }
 }
 function tutupScanSemua(){ if(mQr) mTutupScan(); else tutupScan(); }
+
+/* ===== KITIR MUAT ===== */
+function kMsg(t,c){ $('kInfo').textContent=t; $('kInfo').className=c||''; }
+function buatKitir(){
+  var tujuan=$('kTujuan').value.trim(), tgl=$('mTgl').value, shift=$('mShift').value;
+  if(!tgl){ kMsg('Tanggal belum diisi','bad'); return; }
+  if(!shift){ kMsg('Shift belum dipilih (isi di form muat)','bad'); return; }
+  if(!tujuan){ kMsg('Tujuan belum diisi','bad'); return; }
+  kMsg('Membuat kitir...','');
+  var data={ _app:'kitirbuat', tanggal:tgl, jam:jamHM(), shift:shift, tujuan:tujuan };
+  api({action:'save', payload:JSON.stringify(data)}).then(function(res){
+    if(res.ok){
+      muatKitir=res.kitir;
+      $('kTujuan').disabled=true;
+      $('kTutup').style.display='block';
+      kMsg('✅ Kitir '+res.kitir+' dibuat. Scan palet, Simpan Muat, otomatis masuk kitir ini.','ok');
+    } else { kMsg('❌ Gagal: '+(res.error||'tidak diketahui'),'bad'); }
+  }).catch(function(e){ kMsg('❌ Gagal: '+e.message,'bad'); });
+}
+function tutupKitir(){
+  muatKitir=null;
+  $('kTujuan').disabled=false; $('kTujuan').value='';
+  $('kTutup').style.display='none';
+  kMsg('Kitir ditutup.','ok');
+}
 
 /* ===== MUAT BARANG ===== */
 function mMsg(t,c){ $('mMsg').textContent=t; $('mMsg').className=c||''; }
@@ -1911,15 +1943,25 @@ function mSimpan(){
   if(isNaN(qty)||qty<=0){ mMsg('Qty muat belum valid','bad'); return; }
   if(qty>mItem.sisa){ mMsg('Qty melebihi sisa palet ('+fmtN(mItem.sisa)+')','bad'); return; }
   if(!nama){ mMsg('Nama muat belum diisi','bad'); return; }
-  var data={ _app:'muat', tanggal:tgl, jam:jamHM(), shift:shift, palet:mItem.palet, qty:qty,
+  var jam=jamHM();
+  var data={ _app:'muat', tanggal:tgl, jam:jam, shift:shift, palet:mItem.palet, qty:qty,
     namaMuat:nama, tujuan:$('mTujuan').value.trim(), keterangan:$('mKet').value.trim() };
   $('mSave').disabled=true;
   mMsg('Menyimpan...','');
   api({action:'save', payload:JSON.stringify(data)}).then(function(res){
     if(res.ok){
-      mMsg('✅ Tersimpan. Sisa palet: '+fmtN(res.sisa)+' Box','ok');
+      var sisa=res.sisa;
+      mMsg('✅ Tersimpan. Sisa palet: '+fmtN(sisa)+' Box','ok');
       $('mQty').value='';
       $('mSave').disabled=false;
+      if(muatKitir){
+        var kit={ _app:'kitirtambah', kitir:muatKitir, tanggal:tgl, jam:jam, shift:shift,
+          palet:mItem.palet, produk:mItem.namaProduk, qty:qty, namaMuat:nama };
+        api({action:'save', payload:JSON.stringify(kit)}).then(function(r2){
+          if(r2.ok) kMsg('✅ Palet '+mItem.palet+' masuk kitir '+muatKitir+'.','ok');
+          else kMsg('⚠️ Muat tersimpan, tapi gagal masuk kitir: '+(r2.error||''),'bad');
+        }).catch(function(e){ kMsg('⚠️ Muat tersimpan, tapi gagal masuk kitir: '+e.message,'bad'); });
+      }
       mCari();
     } else {
       $('mSave').disabled=false;
@@ -1960,7 +2002,7 @@ function tampilKitir(res){
   $('fKitir').value=res.kitir;
   $('area').style.display='block';
   $('iKitir').textContent=res.kitir;
-  $('iTujuan').textContent=res.items[0]?res.items[0].tujuan:'-';
+  $('iTujuan').textContent=res.tujuan||'-';
   $('iJml').textContent=res.items.length;
   $('infoBox').style.display='block';
   var thead, tbody='';
@@ -2041,6 +2083,7 @@ function bukaScan(){
 
 return {
   masuk:masuk, tab:tab,
+  buatKitir:buatKitir, tutupKitir:tutupKitir,
   mBukaScan:mBukaScan, mCari:mCari, mSimpan:mSimpan, mTambahMuat:mTambahMuat, mKosongkan:mKosongkan,
   bukaScan:bukaScan, cariKitirManual:cariKitirManual, hitungSelisih:hitungSelisih,
   simpanTerima:simpanTerima, kosongkanTerima:kosongkanTerima, terimaShareWa:terimaShareWa,
