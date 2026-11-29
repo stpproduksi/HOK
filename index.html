@@ -186,11 +186,6 @@ if ('serviceWorker' in navigator) {
         </div>
         <label>Nama Operator Thermo</label><select id="tfThermo"></select>
         <button class="btn g" id="tfSave" onclick="TF.tfSimpan()">Simpan</button>
-        <button class="btn g" onclick="FG.simpanSementara()">Simpan Sementara</button>
-        <div class="manualRow" style="margin-top:8px">
-        <input id="kCari" placeholder="No. Kitir untuk dilanjutkan">
-        <button class="btn" style="width:auto;margin-top:0" onclick="FG.lanjutKitir()">LANJUT</button>
-        </div>
         <button class="btn wa" id="tfShare" onclick="TF.tfShareWa()" disabled>Share WA</button>
         <button class="btn o" onclick="TF.tfKosongkan()">Kosongkan Form</button>
         <button class="btn o" style="margin-top:12px" onclick="TF.tfTampilRiwayat()">Riwayat Simpan (Share Ulang)</button>
@@ -493,12 +488,17 @@ if ('serviceWorker' in navigator) {
           <button id="mTambah" class="btn" style="display:none" onclick="FG.mTambahMuat()">+ Tambah Muat (palet berikutnya)</button>
         </div>
         <div id="mMsg" class="msgLine"></div>
-        <div id="kArea" style="display:none;margin-top:12px;border-top:2px solid #1D4E89;padding-top:10px">
+                <div id="kArea" style="display:none;margin-top:12px;border-top:2px solid #1D4E89;padding-top:10px">
           <div class="r"><span>No. Kitir</span><b id="kNo">-</b></div>
           <div class="r"><span>Tujuan</span><b id="kTujuanView">-</b></div>
           <div class="r"><span>Jumlah Palet</span><b id="kJml">-</b></div>
           <div class="r"><span>Total Qty</span><b id="kTotal">-</b></div>
           <table style="margin-top:6px"><thead><tr><th>Palet</th><th>Produk</th><th>Qty</th><th>Nama Muat</th></tr></thead><tbody id="kTbody"></tbody></table>
+          <button class="btn g" onclick="FG.simpanSementara()">Simpan Sementara</button>
+          <div class="manualRow" style="margin-top:8px">
+            <input id="kCari" placeholder="No. Kitir untuk dilanjutkan">
+            <button class="btn" style="width:auto;margin-top:0" onclick="FG.lanjutKitir()">LANJUT</button>
+          </div>
           <button class="btn wa" onclick="FG.kitirShareWa()">Share WA</button>
           <button class="btn br" onclick="FG.cetakKitir()">🖨 Cetak Kitir</button>
           <button class="btn o" onclick="FG.tutupKitir()">Tutup Kitir</button>
