@@ -440,10 +440,8 @@ function mSimpanSemua(){
       btn.disabled = false;
       if(res && res.ok){
         mMsg('✅ Kitir '+NO_KITIR_TERAKHIR+' tersimpan ('+MUAT_LIST.length+' palet). Silakan Cetak Barcode Kitir.','ok');
-        var kb = document.getElementById('mKitirBox');
-if(kb) kb.style.display = 'block';
-var nk = document.getElementById('mNoKitir');
-if(nk) nk.textContent = NO_KITIR_TERAKHIR;
+        document.getElementById('mKitirBox').style.display = 'block';
+        document.getElementById('mNoKitir').textContent = NO_KITIR_TERAKHIR;
         MUAT_LIST = []; mRenderMuatan(); mKosongkan();
       } else {
         mMsg('❌ Gagal: '+((res && res.error) || 'tidak diketahui'),'bad');
