@@ -459,8 +459,9 @@ if ('serviceWorker' in navigator) {
       <button id="nav_terima" onclick="FG.tab('terima')">Terima Barang</button>
       <button onclick="location.reload()">Keluar</button>
     </nav>
-    
-        <section id="muat" class="tab">
+
+    <!-- MUAT BARANG -->
+    <section id="muat" class="tab">
       <div class="card">
         <div class="row2">
           <div><label>Tanggal</label><input id="mTgl" type="date"></div>
@@ -485,28 +486,34 @@ if ('serviceWorker' in navigator) {
           <label>Tujuan</label><input id="mTujuan" placeholder="contoh: TF13">
           <label>Keterangan</label><input id="mKet" placeholder="opsional">
           <button class="btn g" id="mSave" onclick="FG.mSimpan()">Simpan Muat</button>
-          <button id="mTambah" class="btn" style="display:none" onclick="FG.mTambahMuat()">+ Tambah Muat (palet berikutnya)</button>
         </div>
         <div id="mMsg" class="msgLine"></div>
-                <div id="kArea" style="display:none;margin-top:12px;border-top:2px solid #1D4E89;padding-top:10px">
-          <div class="r"><span>No. Kitir</span><b id="kNo">-</b></div>
-          <div class="r"><span>Tujuan</span><b id="kTujuanView">-</b></div>
-          <div class="r"><span>Jumlah Palet</span><b id="kJml">-</b></div>
-          <div class="r"><span>Total Qty</span><b id="kTotal">-</b></div>
-          <table style="margin-top:6px"><thead><tr><th>Palet</th><th>Produk</th><th>Qty</th><th>Nama Muat</th></tr></thead><tbody id="kTbody"></tbody></table>
-          <button class="btn g" onclick="FG.simpanSementara()">Simpan Sementara</button>
-          <div class="manualRow" style="margin-top:8px">
-            <input id="kCari" placeholder="No. Kitir untuk dilanjutkan">
-            <button class="btn" style="width:auto;margin-top:0" onclick="FG.lanjutKitir()">LANJUT</button>
-          </div>
-          <button class="btn wa" onclick="FG.kitirShareWa()">Share WA</button>
-          <button class="btn br" onclick="FG.cetakKitir()">🖨 Cetak Kitir</button>
-          <button class="btn o" onclick="FG.tutupKitir()">Tutup Kitir</button>
+        <div id="mTambah" style="display:none;margin-top:8px">
+          <button class="btn g" onclick="FG.simpanSementara()">Simpan Sementara (tambah palet lagi)</button>
+          <button class="btn" onclick="FG.simpanSelesai()">Simpan Selesai</button>
         </div>
-        <div id="kInfo" class="msgLine"></div>
         <button class="btn o" onclick="FG.mKosongkan()">Kosongkan Form</button>
       </div>
+
+      <!-- KITIR AKTIF -->
+      <div id="kArea" class="card" style="display:none;margin-top:12px;border-top:2px solid #1D4E89">
+        <div class="r"><span>No. Kitir</span><b id="kNo">-</b></div>
+        <div class="r"><span>Tujuan</span><b id="kTujuanView">-</b></div>
+        <div class="r"><span>Jumlah Palet</span><b id="kJml">-</b></div>
+        <div class="r"><span>Total Qty</span><b id="kTotal">-</b></div>
+        <table style="margin-top:6px"><thead><tr><th>Palet</th><th>Produk</th><th>Qty</th><th>Nama Muat</th></tr></thead><tbody id="kTbody"></tbody></table>
+        <div class="manualRow" style="margin-top:8px">
+          <input id="kCari" placeholder="No. Kitir untuk dilanjutkan">
+          <button class="btn" style="width:auto;margin-top:0" onclick="FG.lanjutKitir()">LANJUT</button>
+        </div>
+        <button class="btn wa" onclick="FG.kitirShareWa()">Share WA</button>
+        <button class="btn br" onclick="FG.cetakKitir()">🖨 Cetak Kitir</button>
+        <button class="btn o" onclick="FG.tutupKitir()">Tutup Kitir</button>
+      </div>
+      <div id="kInfo" class="msgLine"></div>
     </section>
+
+    <!-- TERIMA BARANG -->
     <section id="terima" class="tab">
       <div class="card">
         <div style="font-size:12px;color:#5B6472;margin-bottom:8px">Scan barcode No. Kitir, isi qty yang diterima per palet, lalu simpan konfirmasi.</div>
@@ -537,7 +544,9 @@ if ('serviceWorker' in navigator) {
         <button class="btn wa" onclick="FG.terimaShareWa()">Share WA</button>
       </div>
     </section>
-<div class="printArea" id="kitirPrintArea"></div>
+
+    <div class="printArea" id="kitirPrintArea"></div>
+
     <div id="fgScanModal" class="scanModal"><div class="scanBox">
       <div style="font-weight:bold;text-align:center;margin-bottom:8px">Scan Barcode</div>
       <div id="fgReader" class="reader"></div>
